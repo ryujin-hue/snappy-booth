@@ -1,0 +1,11 @@
+{
+  "name": "snappy-booth",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Retro photobooth strip that runs 100% in the browser — deployable to Cloudflare Pages",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "build": "node build-standalone.mjs",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=snappy-booth"
+  }
+}

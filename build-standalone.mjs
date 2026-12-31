@@ -1,6 +1,6 @@
 // Bundle index.html + styles.css + app.js into a single self-contained dist/index.html
 // Useful for offline sharing or previewing inside a chat webview.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,4 +15,5 @@ const bundled = html
 
 mkdirSync(join(root, 'dist'), { recursive: true });
 writeFileSync(join(root, 'dist', 'index.html'), bundled);
-console.log('Built dist/index.html');
+copyFileSync(join(root, '_headers'), join(root, 'dist', '_headers'));
+console.log('Built dist/index.html + dist/_headers');
