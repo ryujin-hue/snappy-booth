@@ -449,9 +449,11 @@
   }
 
   function drawCover(ctx, img, x, y, w, h, filterCss) {
-    const ir = img.width / img.height;
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    const ir = iw / ih;
     const sr = w / h;
-    let sx = 0, sy = 0, sw = img.width, sh = img.height;
+    let sx = 0, sy = 0, sw = iw, sh = ih;
     if (ir > sr) { sw = img.height * sr; sx = (img.width - sw) / 2; }
     else { sh = img.width / sr; sy = (img.height - sh) / 2; }
     ctx.save();

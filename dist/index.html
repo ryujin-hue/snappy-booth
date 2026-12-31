@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#FFF6E5" />
   <meta name="description" content="Snappy Booth — photobooth strip retro di browser. Ambil foto, pilih filter &amp; bingkai, tempel stiker, lalu unduh PNG siap cetak." />
-  <title>Snappy Booth ✦ Photobooth Strip RetRO</title>
+  <title>Snappy Booth ✦ Photobooth Strip Retro</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
@@ -1201,9 +1201,11 @@ kbd {
   }
 
   function drawCover(ctx, img, x, y, w, h, filterCss) {
-    const ir = img.width / img.height;
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    const ir = iw / ih;
     const sr = w / h;
-    let sx = 0, sy = 0, sw = img.width, sh = img.height;
+    let sx = 0, sy = 0, sw = iw, sh = ih;
     if (ir > sr) { sw = img.height * sr; sx = (img.width - sw) / 2; }
     else { sh = img.width / sr; sy = (img.height - sh) / 2; }
     ctx.save();
