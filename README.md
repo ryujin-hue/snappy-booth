@@ -1,66 +1,49 @@
-# Snappy Booth ✦
+# Snappy Booth ✦ — Studio Photobooth Lokal
 
-Website photobooth strip retro & playful yang berjalan **100% di browser** — tanpa server, tanpa login, tanpa unggah foto ke mana pun.
+Aplikasi photobooth berbasis **Vite + TypeScript** (zero runtime dependency) yang memproses kamera, filter, compositing, dan galeri **100% di browser** — tanpa server atau unggah foto. Siap di-deploy ke **Cloudflare Pages** (`snappy-booth`).
 
-## Fitur
-- 📷 Kamera langsung (depan/belakang, cermin, timer 3/5 detik, lampu kilat + suara jepret) **atau** unggah foto dari galeri
-- 🎨 8 filter warna yang bisa diganti kapan saja (foto mentah disimpan lokal, filter diterapkan saat komposisi)
-- 🖼 5 tema bingkai retro (Krim Klasik, Pink Pop, Mint Arcade, Disco Malam, Sunset) dengan pola dots/stripes/checker/stars
-- 🧩 4 layout: Strip 4, Strip 2, 1 Foto, Grid 2×2
-- ✨ Stiker emoji yang bisa ditempel, digeser, diputar/dihapus langsung di pratinjau
-- ✍️ Kapsyen & cap tarikh bahasa Indonesia
-- ⬇ Unduh PNG beresolusi tinggi, bagikan (Web Share API), dan cetak
-- ♿ Responsif untuk HP/desktop, tombol berlabel, `prefers-reduced-motion`
+## Alur Studio 4 Langkah
+| Langkah | Fitur |
+| --- | --- |
+| **01 Ambil** | Kamera depan/belakang, cermin, hitung mundur 3/5/10s, flash & suara, layout `1 Foto`, `1×3`, `1×4`, `2×2`, jepret berurutan + batal, upload galeri, retake per slot |
+| **02 Gaya** | 7 filter langsung (Normal, B&W, Vintage/Retro, VHS, Warm, Cool, Soft Glow), 5 tema bingkai, 5 gaya tepi (klasik, film strip berlubang, kartu bulat, solid, gradasi), judul acara, kapsyen & cap tarikh |
+| **03 Hias** | Tap/drag stiker emoji, kontrol perkecil/perbesar/putar/hapus, retake per pose |
+| **04 Simpan** | Ekspor **PNG / JPEG / PDF** (opsional cut marks), Web Share API, galeri lokal **IndexedDB** (lihat kembali, unduh ulang, hapus) |
 
-## Cara jalankan
-Cukup buka `index.html` di browser (atau `dist/index.html` untuk versi satu file), atau jalankan server statis:
+## Privasi & Ketahanan
+- Stream kamera dan foto tidak pernah keluar dari perangkat; galeri tersimpan di IndexedDB browser.
+- Viewfinder & panggung pratinjau berkunci tinggi (`fixed-height stage`, `aspect-ratio`) → **zero layout shift** saat kamera menyala atau saat jepretan masuk.
+- Kontrol sentuh minimum `48×48px`, safe-area `env(safe-area-inset-*)`, input `16px` (anti-zoom iOS), `prefers-reduced-motion`, tema gelap/terang.
+- Fallback jelas saat izin kamera ditolak atau kamera tidak tersedia (unggah foto dari galeri).
 
+## Pembangunan Tempatan
 ```bash
-npm run dev
-# lalu buka http://localhost:8080
+npm install
+npm run dev        # Vite dev server
+npm run typecheck  # TypeScript strict
+npm run lint       # ESLint
+npm run build      # typecheck + Vite single-file build → dist/
+npm run preview    # pratinjau hasil build
 ```
 
-> Akses kamera membutuhkan `https://` atau `localhost`. Cloudflare Pages otomatis menyediakan HTTPS, jadi kamera langsung berfungsi saat sudah deploy.
-
-## Build versi satu file
-```bash
-npm run build
-# menghasilkan dist/index.html + dist/_headers
-```
+> Kamera memerlukan `https://` atau `localhost`. Cloudflare Pages menyediakan HTTPS otomatis.
 
 ## ☁️ Deploy ke Cloudflare Pages
+Konfigurasi yang sudah ada dipertahankan: `wrangler.toml` (`pages_build_output_dir = "dist"`), `_headers` (disalin ke `dist/_headers` saat build), dan `.github/workflows/cloudflare-pages.yml`.
 
-### Opsi A — GitHub Actions (disyorkan)
-Workflow `.github/workflows/cloudflare-pages.yml` membina dan deploy otomatis setiap push ke `main`.
-Tetapkan repository secrets:
-
-| Secret | Kegunaan |
-| --- | --- |
-| `CLOUDFLARE_API_TOKEN` | API token Cloudflare dengan akses deploy Pages |
-| `CLOUDFLARE_ACCOUNT_ID` | ID akaun Cloudflare |
-
-### Opsi B — Sambungan Git terus di Cloudflare Dashboard
-- **Build command:** `npm run build`
-- **Output directory:** `dist`
-- **Node.js:** `20`
-
-### Opsi C — Wrangler CLI
-```bash
-npm install -g wrangler
-wrangler login
-npm run deploy
-```
-
-Projek bernama `snappy-booth` (boleh diubah di `wrangler.toml` dan workflow).
+- **GitHub Actions:** push ke `main` → build `npm run build` → `pages deploy dist --project-name=snappy-booth`
+- **Dashboard:** Build command `npm run build`, output directory `dist`
+- **Wrangler CLI:** `npm run deploy`
 
 ## Struktur
-| File | Isi |
+| Path | Isi |
 | --- | --- |
-| `index.html` | Struktur halaman & dialog bantuan |
-| `styles.css` | Token visual retro, layout responsif, animasi & cetak |
-| `app.js` | Kamera, jepretan, komposisi canvas PNG, stiker & ekspor |
-| `build-standalone.mjs` | Bundler inline CSS/JS ke `dist/index.html` + salin `_headers` |
-| `_headers` | Header keselamatan Cloudflare Pages (izin kamera, no-referrer) |
-| `wrangler.toml` | Konfigurasi projek Cloudflare Pages |
-| `.github/workflows/cloudflare-pages.yml` | Auto-deploy ke Cloudflare Pages |
-| `scripts/serve.mjs` | Server statis lokal tanpa dependency |
+| `index.html` | Kerangka studio 4 langkah |
+| `src/main.ts` | State, kamera, jepretan, stiker, ekspor & galeri |
+| `src/config.ts` | Filter, tema bingkai, gaya tepi, layout & tipe |
+| `src/canvas.ts` | Compositor canvas beresolusi tinggi & hit-test stiker |
+| `src/pdf.ts` | Penulis PDF 1.4 mandiri (JPEG + cut marks) |
+| `src/gallery.ts` | Penyimpanan IndexedDB |
+| `src/sound.ts` | Efek suara Web Audio |
+| `src/styles.css` | Token desain, zero-CLS layout, motion & mobile-native |
+| `vite.config.ts` | Single-file bundle + salin `_headers` |
