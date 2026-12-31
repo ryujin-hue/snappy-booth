@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFF6E5" />
+  <meta name="description" content="Snappy Booth — photobooth strip retro di browser. Ambil foto, pilih filter &amp; bingkai, tempel stiker, lalu unduh PNG siap cetak." />
+  <title>Snappy Booth ✦ Photobooth Strip RetRO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <span>✦ SNAP · STRIP · SMILE ✦ SNAP · STRIP · SMILE ✦ SNAP · STRIP · SMILE ✦ SNAP · STRIP · SMILE ✦ SNAP · STRIP · SMILE ✦ SNAP · STRIP · SMILE ✦</span>
+      <span>✦ SNAP · STRIP · SMILE ✦ SNAP · STRIP · SMILE ✦ SNAP · STRIP · SMILE ✦ SNAP · STRIP · SMILE ✦ SNAP · STRIP · SMILE ✦ SNAP · STRIP · SMILE ✦</span>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand__mark" aria-hidden="true">✦</div>
+      <div>
+        <h1 class="brand__title">SNAPPY BOOTH</h1>
+        <p class="brand__sub">photobooth strip instan • 100% di browser kamu</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="stamp">NO SIGN-UP<br />NO UPLOAD</span>
+      <button class="icon-btn" id="btn-sound" type="button" aria-label="Matikan suara" aria-pressed="true">🔊</button>
+      <button class="icon-btn" id="btn-help" type="button" aria-label="Cara pakai">?</button>
+    </div>
+  </header>
+
+  <main class="app">
+    <!-- STEP 01: CAMERA -->
+    <section class="panel" aria-labelledby="step-camera">
+      <div class="panel__head">
+        <span class="step-num">01</span>
+        <h2 id="step-camera">AMBIL FOTO</h2>
+        <span class="status-pill" id="camera-status">Menyiapkan…</span>
+      </div>
+
+      <div class="camera-box" id="camera-box">
+        <video id="video" autoplay playsinline muted></video>
+        <img id="uploaded-preview" class="hidden" alt="Pratinjau foto yang diunggah" />
+        <div class="placeholder" id="camera-placeholder">
+          <div class="placeholder__icon" aria-hidden="true">📸</div>
+          <p class="placeholder__title">Kamera belum menyala</p>
+          <p class="placeholder__desc">Izinkan akses kamera, atau unggah foto dari galeri untuk tetap bisa bermain.</p>
+          <div class="placeholder__actions">
+            <button class="btn btn--primary" id="btn-start-camera" type="button">📷 Aktifkan Kamera</button>
+            <label class="btn btn--soft" for="file-input">🖼 Unggah Foto</label>
+          </div>
+        </div>
+        <div class="countdown" id="countdown" aria-live="assertive" aria-atomic="true"></div>
+        <div class="flash" id="flash" aria-hidden="true"></div>
+        <span class="tape tape--tl" aria-hidden="true"></span>
+        <span class="tape tape--br" aria-hidden="true"></span>
+        <div class="camera-hint" id="camera-hint">Pilih filter, lalu tekan SNAP!</div>
+      </div>
+
+      <div class="quick-row">
+        <button class="btn btn--soft" id="btn-camera" type="button" title="Aktifkan / matikan kamera">📷 Kamera</button>
+        <button class="btn btn--soft" id="btn-switch" type="button" title="Ganti kamera depan / belakang">🔄 Balik</button>
+        <button class="btn btn--soft is-active" id="btn-mirror" type="button" aria-pressed="true" title="Cerminkan tampilan kamera">🪞 Cermin</button>
+        <label class="btn btn--soft" for="file-input">🖼 Unggah</label>
+        <input id="file-input" type="file" accept="image/*" hidden />
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">FILTER WARNAR</div>
+        <div class="chip-row" id="filter-list" role="group" aria-label="Filter warna"></div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">TIMER</div>
+        <div class="chip-row" id="timer-list" role="group" aria-label="Timer jepret"></div>
+      </div>
+
+      <div class="shutter-row">
+        <button class="shutter" id="btn-shutter" type="button" aria-label="Ambil foto">
+          <span class="shutter__ring"><span class="shutter__core"></span></span>
+          <span class="shutter__label">SNAP!</span>
+        </button>
+        <p class="shutter-note" id="shutter-note">Tekan tombol atau <kbd>Spasi</kbd> • isi 4 slot</p>
+      </div>
+    </section>
+
+    <!-- STEP 02: STRIP STUDIO -->
+    <section class="panel" aria-labelledby="step-strip">
+      <div class="panel__head">
+        <span class="step-num">02</span>
+        <h2 id="step-strip">RANGKAI STRIP</h2>
+        <span class="status-pill status-pill--pink" id="slot-count">0/4 FOTO</span>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">LAYOUT</div>
+        <div class="chip-row" id="layout-list" role="group" aria-label="Layout strip"></div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label">BINGKAI</div>
+        <div class="chip-row" id="theme-list" role="group" aria-label="Tema bingkai"></div>
+      </div>
+
+      <div class="preview-stage" id="preview-stage">
+        <canvas id="strip-canvas" aria-label="Pratinjau strip foto"></canvas>
+        <div class="preview-stage__empty" id="preview-empty">Hasil jepretanmu bakal muncul di sini ✦</div>
+      </div>
+      <p class="preview-hint" id="preview-hint">Geser stiker di strip untuk memindahkan • pilih stiker lalu tekan <kbd>Del</kbd> untuk hapus</p>
+
+      <div class="control-group">
+        <div class="control-label">STIKER <span class="muted">(klik untuk tempel)</span></div>
+        <div class="chip-row sticker-row" id="sticker-list" role="group" aria-label="Stiker"></div>
+        <button class="link-btn" id="btn-clear-stickers" type="button">Bersihkan semua stiker</button>
+      </div>
+
+      <div class="control-group caption-group">
+        <label class="control-label" for="caption-input">KAPSYEN STRIP</label>
+        <input id="caption-input" type="text" maxlength="40" placeholder="Hari yang seru! ✨" autocomplete="off" />
+        <label class="check-label"><input id="date-toggle" type="checkbox" checked /> Tampilkan tarikh</label>
+      </div>
+
+      <div class="shots-row" id="shots-row" aria-label="Daftar foto yang diambil"></div>
+
+      <div class="actions">
+        <button class="btn btn--primary" id="btn-download" type="button">⬇ UNDUH PNG</button>
+        <button class="btn btn--mint" id="btn-share" type="button">↗ BAGIKAN</button>
+        <button class="btn btn--soft" id="btn-print" type="button">🖨 CETAK</button>
+        <button class="btn btn--danger" id="btn-reset" type="button">↺ RESET</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="status-bar" id="status" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <span>✦ SNAPPY BOOTH</span>
+    <span>Foto diproses sepenuhnya di perangkatmu — tidak pernah dikirim ke server</span>
+    <span>MADE FOR GOOD VIBES ✦</span>
+  </footer>
+
+  <dialog class="help-dialog" id="help-dialog">
+    <div class="help-dialog__head">
+      <h2>CARA PAKAI ✦</h2>
+      <button class="icon-btn" id="btn-close-help" type="button" aria-label="Tutup">✕</button>
+    </div>
+    <ol>
+      <li>Nyalakan kamera atau unggah foto dari galeri (kalau kamera tidak tersedia).</li>
+      <li>Pilih <strong>filter warna</strong>, <strong>timer</strong>, <strong>layout</strong>, dan <strong>bingkai</strong> favoritmu.</li>
+      <li>Tekan <strong>SNAP!</strong> (atau <kbd>Spasi</kbd>) sampai semua slot terisi. Foto bisa dihapus atau dijepret ulang satu per satu.</li>
+      <li>Tempel <strong>stiker</strong>, tulis <strong>kapsyen</strong>, lalu geser stiker di pratinjau sesuai selera.</li>
+      <li><strong>Unduh PNG</strong> beresolusi tinggi, bagikan, atau cetak langsung!</li>
+    </ol>
+    <p class="help-dialog__tip">Tips: Filter bisa diganti kapan saja — semua foto di strip ikut berubah.</p>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
