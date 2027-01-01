@@ -53,15 +53,15 @@
             <img id="uploaded-preview" class="hidden" alt="Pratinjau foto dari galeri" />
             <div class="camera-placeholder" id="camera-placeholder">
               <div class="camera-placeholder__icon" aria-hidden="true">📷</div>
-              <p class="camera-placeholder__title" id="placeholder-title">Kamera belum menyala</p>
-              <p class="camera-placeholder__desc" id="placeholder-desc">Izinkan akses kamera, atau unggah foto dari galeri untuk tetap bisa membuat strip.</p>
+              <p class="camera-placeholder__title" id="placeholder-title">Kamera siap dinyalakan</p>
+              <p class="camera-placeholder__desc" id="placeholder-desc">Tekan Aktifkan Kamera lalu izinkan akses di browser, atau unggah foto dari galeri.</p>
               <div class="camera-placeholder__actions">
                 <button class="btn btn--primary" id="btn-start-camera" type="button">Aktifkan Kamera</button>
                 <label class="btn btn--ghost" for="file-input">Unggah Foto</label>
               </div>
             </div>
             <div class="camera-meta" id="camera-meta">
-              <span class="camera-meta__badge" id="camera-status">MENYIAPKAN</span>
+              <span class="camera-meta__badge" id="camera-status">SIAP</span>
               <span class="camera-meta__hint" id="camera-hint">Pilih layout &amp; filter, lalu tekan SNAP</span>
             </div>
             <div class="countdown" id="countdown" aria-live="assertive" aria-atomic="true"></div>
@@ -126,7 +126,7 @@
           <div class="panel__footer">
             <label class="btn btn--ghost" for="file-input">🖼 Unggah dari Galeri</label>
             <input id="file-input" type="file" accept="image/*" hidden />
-            <button class="btn btn--ghost" id="btn-camera-toggle" type="button">📷 Matikan Kamera</button>
+            <button class="btn btn--ghost" id="btn-camera-toggle" type="button">📷 Nyalakan Kamera</button>
           </div>
         </section>
 

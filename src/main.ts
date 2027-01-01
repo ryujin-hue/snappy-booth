@@ -271,23 +271,103 @@ function showPlaceholder(show: boolean, title?: string, desc?: string) {
 function stopCamera() {
   state.stream?.getTracks().forEach((t) => t.stop());
   state.stream = null;
+  syncCameraControls();
+}
+
+function syncCameraControls() {
+  el.btnCameraToggle.textContent = state.stream ? "📷 Matikan Kamera" : "📷 Nyalakan Kamera";
+}
+
+let cameraRequestId = 0;
+const CAMERA_TIMEOUT_MS = 12000;
+
+async function requestStream(constraints: MediaStreamConstraints): Promise<MediaStream> {
+  const req = navigator.mediaDevices!.getUserMedia(constraints);
+  let timedOut = false;
+  let timer = 0;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = window.setTimeout(() => {
+      timedOut = true;
+      reject(new DOMException("Camera request timed out", "TimeoutError"));
+    }, CAMERA_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([req, timeout]);
+  } finally {
+    window.clearTimeout(timer);
+    // If the browser replied after our timeout, release that late stream immediately.
+    if (timedOut) req.then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => undefined);
+  }
+}
+
+function cameraErrorMessage(err: unknown): { title: string; desc: string } {
+  const name = err instanceof DOMException ? err.name : "";
+  if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+    return {
+      title: "Izin kamera ditolak",
+      desc: "Ketuk ikon gembok / titik tiga di address bar → Izinkan Kamera, lalu tekan Aktifkan Kamera lagi. Atau unggah foto dari galeri.",
+    };
+  }
+  if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+    return { title: "Kamera tidak ditemukan", desc: "Perangkat ini tidak punya kamera. Unggah foto dari galeri untuk tetap membuat strip." };
+  }
+  if (name === "NotReadableError" || name === "TrackStartError") {
+    return { title: "Kamera sedang dipakai", desc: "Tutup aplikasi lain yang memakai kamera (WhatsApp, kamera sistem, dll.), lalu tekan Aktifkan Kamera lagi." };
+  }
+  if (name === "TimeoutError") {
+    return { title: "Izin kamera belum dijawab", desc: "Dialog izin mungkin tidak muncul di tampilan ini. Buka halaman di tab browser biasa (HTTPS) atau unggah foto dari galeri." };
+  }
+  return { title: "Kamera belum menyala", desc: "Tekan Aktifkan Kamera dan izinkan akses di browser, atau unggah foto dari galeri." };
 }
 
 async function startCamera(facing = state.facing): Promise<boolean> {
-  if (!navigator.mediaDevices?.getUserMedia) {
-    showPlaceholder(true, "Kamera tidak tersedia", "Browser ini tidak mendukung kamera. Unggah foto dari galeri untuk tetap membuat strip.");
-    el.cameraStatus.textContent = "MODE UNGGAH";
+  const requestId = ++cameraRequestId;
+  const fail = (title: string, desc: string, status: string) => {
+    stopCamera();
+    showPlaceholder(true, title, desc);
+    el.cameraStatus.textContent = status;
     return false;
+  };
+
+  if (window.isSecureContext === false) {
+    return fail(
+      "HTTPS diperlukan untuk kamera",
+      "Buka halaman ini melalui https:// atau localhost agar kamera bisa diakses. Sementara itu, kamu tetap bisa unggah foto dari galeri.",
+      "MODE UNGGAH"
+    );
   }
+  if (!navigator.mediaDevices?.getUserMedia) {
+    return fail("Kamera tidak tersedia", "Browser / webview ini tidak menyediakan akses kamera. Unggah foto dari galeri untuk tetap membuat strip.", "MODE UNGGAH");
+  }
+
   stopCamera();
   state.uploaded = null;
   el.uploaded.classList.add("hidden");
   el.cameraStatus.textContent = "MENYIAPKAN";
+  el.btnStartCamera.disabled = true;
+  el.btnStartCamera.textContent = "Menyalakan…";
+
   try {
-    const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 960 } },
-      audio: false,
-    });
+    let stream: MediaStream;
+    try {
+      stream = await requestStream({
+        video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+        audio: false,
+      });
+    } catch (err) {
+      const name = err instanceof DOMException ? err.name : "";
+      if (name === "OverconstrainedError" || name === "NotReadableError") {
+        stream = await requestStream({ video: true, audio: false });
+      } else {
+        throw err;
+      }
+    }
+
+    // Discard a stale response if a newer camera request started meanwhile.
+    if (requestId !== cameraRequestId) {
+      stream.getTracks().forEach((t) => t.stop());
+      return false;
+    }
     state.stream = stream;
     state.facing = facing;
     el.video.srcObject = stream;
@@ -296,14 +376,17 @@ async function startCamera(facing = state.facing): Promise<boolean> {
     el.stage.classList.toggle("is-mirrored", state.mirror && facing === "user");
     el.cameraStatus.textContent = facing === "user" ? "KAMERA DEPAN" : "KAMERA BELAKANG";
     el.cameraHint.textContent = "Pilih layout & filter, lalu tekan SNAP";
+    syncCameraControls();
     return true;
   } catch (err) {
-    stopCamera();
-    const name = err instanceof DOMException ? err.name : "";
-    const title = name === "NotAllowedError" ? "Izin kamera ditolak" : name === "NotFoundError" ? "Kamera tidak ditemukan" : "Kamera belum menyala";
-    showPlaceholder(true, title, "Aktifkan izin kamera di browser, atau unggah foto dari galeri untuk tetap membuat strip.");
-    el.cameraStatus.textContent = "MODE UNGGAH";
-    return false;
+    if (requestId !== cameraRequestId) return false;
+    const { title, desc } = cameraErrorMessage(err);
+    return fail(title, desc, "MODE UNGGAH");
+  } finally {
+    if (requestId === cameraRequestId) {
+      el.btnStartCamera.disabled = false;
+      el.btnStartCamera.textContent = "Aktifkan Kamera";
+    }
   }
 }
 
@@ -752,10 +835,9 @@ el.btnCameraToggle.addEventListener("click", () => {
     el.video.srcObject = null;
     showPlaceholder(true, "Kamera dimatikan", "Nyalakan kamera lagi kapan saja, atau unggah foto dari galeri.");
     el.cameraStatus.textContent = "MATI";
-    el.btnCameraToggle.textContent = "📷 Nyalakan Kamera";
+    syncCameraControls();
   } else {
     void startCamera();
-    el.btnCameraToggle.textContent = "📷 Matikan Kamera";
   }
 });
 el.btnSwitch.addEventListener("click", () => {
@@ -847,5 +929,5 @@ document.addEventListener("keydown", (e) => {
 renderAllChips();
 renderShotGrid();
 setStep(1);
+syncCameraControls();
 void refreshGallery();
-void startCamera();

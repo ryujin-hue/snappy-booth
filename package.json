@@ -10,7 +10,7 @@
     "build": "npm run typecheck && node node_modules/vite/bin/vite.js build",
     "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
     "lint": "node node_modules/eslint/bin/eslint.js .",
-    "test": "npm run build && node tests/smoke.mjs",
+    "test": "npm run build && node tests/smoke.mjs && node tests/camera-audit.mjs",
     "deploy": "npm run build && wrangler pages deploy dist --project-name=snappy-booth"
   },
   "devDependencies": {
